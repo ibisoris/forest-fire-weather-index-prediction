@@ -1,26 +1,53 @@
-<html>
-<body>
-    <div class="login">
-       <h1>FWI Prediction</h1>
-   
-        <!-- Main Input For Receiving Query to our ML -->
-       <form action="{{ url_for('predict_datapoint')}}" method="post">
-         <input type="text" name="Temperature" placeholder="Temperature" required="required" /><br>
-           <input type="text" name="RH" placeholder="RH" required="required" /><br>
-           <input type="text" name="Ws" placeholder="Ws" required="required" /><br>
-           <input type="text" name="Rain" placeholder="Rain" required="required" /><br>
-           <input type="text" name="FFMC" placeholder="FFMC" required="required" /><br>
-           <input type="text" name="DMC" placeholder="DMC" required="required" /><br>
-           <input type="text" name="ISI" placeholder="ISI" required="required" /><br>
-           <input type="text" name="Classes" placeholder="Classes" required="required" /><br>
-           <input type="text" name="Region" placeholder="Region" required="required" /><br>
-   
-   
-   
-           <button type="submit" class="btn btn-primary btn-block btn-large">Predict</button>
-       </form>
-    <h2>
-       THE FWI prediction is {{result}}
-    </h2>
-   <body>
-</html>
+{% extends "base.html" %}
+{% block title %}Predict FWI{% endblock %}
+{% block content %}
+<div class="heading"><h1>Predict the fire weather index</h1>
+<button hidden type="button" id="sample">Load sample data</button></div>
+<div class="layout">
+<form method="post" action="{{ predict }}#output">
+{% for title,keys in [('Weather conditions',['Temperature','RH','Ws','Rain']),('Fire weather indices',['FFMC','DMC','ISI']),('Observation details',['Region','Classes'])] %}
+<fieldset><legend>{{ title }}</legend>
+<div class="grid">
+{% for key in keys %}
+<label>
+{% if key in fields %}
+{% set label,unit,low,high,example = fields[key] %}
+{{ label }} <span>({{ unit }})</span>
+<input name="{{ key }}" type="number" min="{{ low }}" max="{{ high }}" step="any" required data-example="{{ example }}" placeholder="e.g. {{ example }}" value="{{ request.form.get(key,'') }}" aria-invalid="{{ 'true' if key in errors else 'false' }}">
+{% else %}
+{% set label,options = choices[key] %}
+{{ label }}
+<select name="{{ key }}" required data-example="0" aria-invalid="{{ 'true' if key in errors else 'false' }}">
+<option value="">Select an option</option>
+{% for option in options %}<option value="{{ loop.index0 }}" {% if request.form.get(key)==loop.index0|string %}selected{% endif %}>{{ option }}</option>{% endfor %}
+</select>
+{% endif %}
+</label>
+{% endfor %}
+</div>
+{% if loop.index==2 %}
+<details><summary>What do these indices mean?</summary>
+<p>FFMC describes how dry surface litter is. DMC describes moisture in loosely packed organic matter below the surface. ISI estimates how quickly a fire could spread.</p></details>
+{% endif %}
+</fieldset>
+{% endfor %}
+<button class="button">Predict FWI &nbsp; →</button> <a class="reset" href="{{ predict }}">Reset</a>
+</form>
+<aside id="output" tabindex="-1" aria-live="polite">
+<small>Ridge regression</small>
+<h2>Fire Weather Index</h2>
+<div id="response">
+{% if errors %}<div role="alert">{% for error in errors.values() %}<p>{{ error }}</p>{% endfor %}</div>
+{% elif result is not none %}
+<strong>{{ result }}</strong>
+<p>Estimated FWI for {{ choices.Region[1][request.form.Region|int] }}.</p>
+{% if result|float < 0 %}<p>This estimate is outside the physical range of FWI. Check your inputs.</p>{% endif %}
+<a href="{{ predict }}">New prediction →</a>
+{% endif %}
+</div>
+<p id="hint" {% if errors or result is not none %}hidden{% endif %}>Enter all nine values or load the sample, then select Predict FWI.</p>
+<hr>
+<p>Higher index values suggest greater potential fire intensity. This score is not a probability.</p>
+<p>The model uses observed fire status and is intended for historical data from two regions of Algeria.</p>
+</aside></div>
+{% endblock %}

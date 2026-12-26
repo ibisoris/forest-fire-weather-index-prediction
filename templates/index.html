@@ -1,1 +1,20 @@
-<h1> Welcome to the Home Page </h1>
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<small>Algerian forest fires &nbsp; / &nbsp; 2012</small>
+<h1>Fire Weather<br>Index <em>prediction</em></h1>
+<p>Explore how weather and fuel conditions relate to fire intensity in the forests of northern Algeria.</p>
+<a class="button" href="{{ predict }}">Predict Fire Weather Index &nbsp; →</a>
+</section>
+<section class="overview">
+<small>Behind the model</small>
+<h2>From observations to an index</h2>
+<p>Enter nine recorded values for a day in Béjaïa or Sidi Bel Abbès. The app standardises the inputs and uses Ridge regression to estimate the Fire Weather Index (FWI). Higher values suggest conditions associated with more intense fires.</p>
+<p>The model uses observed fire status, so it cannot forecast whether a fire will start. These results come from a random split with 61 test observations.</p>
+<dl>
+{% for name,value in [('Observations','243'),('Input features','9'),('R² score','0.9843'),('Mean absolute error','0.5642'),('Root mean squared error','0.8336')] %}
+<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+{% endfor %}
+</dl>
+</section>
+{% endblock %}

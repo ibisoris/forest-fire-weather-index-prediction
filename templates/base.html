@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Forest Fire Weather Index{% endblock %} · Forest Index</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script defer src="{{ url_for('static', filename='js/script.js') }}"></script>
+</head>
+<body>
+{% set start = url_for('index') %}
+{% set predict = url_for('predict_datapoint') %}
+{% set repo = 'https://github.com/ibisoris/forest-fire-weather-index-prediction' %}
+<header><nav>
+<a class="brand" href="{{ start }}"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#154735"/><path d="M18 5 9 19h4L7 27h22l-6-8h4Z" fill="#deefba"/><path d="M18 23v8" stroke="#deefba" stroke-width="2"/></svg>Forest Index</a>
+<a href="{{ start }}" {% if request.endpoint=='index' %}aria-current="page"{% endif %}>Overview</a>
+<a href="{{ predict }}" {% if request.endpoint=='predict_datapoint' %}aria-current="page"{% endif %}>Predict</a>
+<a href="{{ repo }}">GitHub ↗</a>
+</nav></header>
+<main>{% block content %}{% endblock %}</main>
+<footer>For historical analysis only. Do not use for wildfire alerts or safety decisions. <a href="{{ repo }}">View source ↗</a></footer>
+</body></html>
